@@ -1,0 +1,22 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: master
+
+cache:
+  - key: bun-{{ arch }}-{{ checksum "bun.lock" }}
+    restore_keys: ["bun-{{ arch }}-"]
+    paths: [.cache/bun]
+
+steps:
+  - name: check
+    image: oven/bun:1
+    environment:
+      BUN_INSTALL_CACHE_DIR: ${CI_WORKSPACE}/.cache/bun
+    commands:
+      - "bun install --frozen-lockfile"
+      - "bunx tsc --noEmit"
+      - "bunx tsc -p userscript/tsconfig.json"
+      - "bun run lint"
+      - "bun run build"
+      - "cd userscript && bun check.ts && bun test markdown.test.ts"
