@@ -7,6 +7,9 @@ cache:
   - key: bun-{{ arch }}-{{ checksum "bun.lock" }}
     restore_keys: ["bun-{{ arch }}-"]
     paths: [.cache/bun]
+  - key: next-{{ arch }}-${CI_COMMIT_SHA}
+    restore_keys: ["next-{{ arch }}-"]
+    paths: [.next/cache]
 
 steps:
   - name: check
