@@ -4,9 +4,6 @@ when:
     branch: master
 
 cache:
-  - key: bun-{{ arch }}-{{ checksum "bun.lock" }}
-    restore_keys: ["bun-{{ arch }}-"]
-    paths: [.cache/bun]
   - key: next-{{ arch }}-${CI_COMMIT_SHA}
     restore_keys: ["next-{{ arch }}-"]
     paths: [.next/cache]
@@ -14,8 +11,6 @@ cache:
 steps:
   - name: check
     image: oven/bun:1
-    environment:
-      BUN_INSTALL_CACHE_DIR: ${CI_WORKSPACE}/.cache/bun
     commands:
       - "bun install --frozen-lockfile"
       - "bunx tsc --noEmit"
