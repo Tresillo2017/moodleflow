@@ -1,0 +1,20 @@
+when:
+  - event: pull_request
+  - event: push
+    branch: master
+
+cache:
+  - key: next-{{ arch }}-${CI_COMMIT_SHA}
+    restore_keys: ["next-{{ arch }}-"]
+    paths: [.next/cache]
+
+steps:
+  - name: check
+    image: oven/bun:1
+    commands:
+      - "bun install --frozen-lockfile"
+      - "bunx tsc --noEmit"
+      - "bunx tsc -p userscript/tsconfig.json"
+      - "bun run lint"
+      - "bun run build"
+      - "cd userscript && bun check.ts && bun test markdown.test.ts"
